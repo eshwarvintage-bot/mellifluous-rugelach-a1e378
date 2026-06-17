@@ -1,0 +1,1151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mandir Run</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #fff8e8;
+      --muted: #d8c8a6;
+      --panel: rgba(31, 22, 14, 0.76);
+      --line: rgba(255, 248, 232, 0.18);
+      --saffron: #f2a23a;
+      --jade: #4ecb76;
+      --river: #3fc6d8;
+      --ruby: #dc4d56;
+      --stone: #8b7a63;
+      --shadow: 0 18px 52px rgba(0, 0, 0, 0.42);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+      color: var(--ink);
+      background: #160f0b;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      overflow: hidden;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 18% 12%, rgba(242, 162, 58, 0.24), transparent 28rem),
+        radial-gradient(circle at 85% 16%, rgba(78, 203, 118, 0.16), transparent 24rem),
+        linear-gradient(180deg, #302014 0%, #120d0a 78%);
+    }
+
+    .app {
+      height: 100dvh;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 10px;
+      padding: clamp(10px, 2vw, 18px);
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: minmax(150px, 1fr) auto minmax(150px, 1fr);
+      align-items: center;
+      gap: 10px;
+      z-index: 3;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      background: linear-gradient(180deg, #ffcf78, #d9792d 55%, #5f3524);
+      box-shadow: 0 0 28px rgba(242, 162, 58, 0.34);
+      position: relative;
+      flex: 0 0 auto;
+      overflow: hidden;
+    }
+
+    .mark::before {
+      content: "";
+      position: absolute;
+      left: 7px;
+      right: 7px;
+      bottom: 7px;
+      height: 25px;
+      background: #28170f;
+      clip-path: polygon(50% 0, 100% 28%, 100% 100%, 0 100%, 0 28%);
+    }
+
+    .mark::after {
+      content: "";
+      position: absolute;
+      left: 17px;
+      bottom: 7px;
+      width: 10px;
+      height: 17px;
+      border-radius: 8px 8px 0 0;
+      background: #ffcf78;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.3rem, 2vw, 2rem);
+      line-height: 1;
+      letter-spacing: 0;
+      white-space: nowrap;
+    }
+
+    .stats {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stat,
+    .mission,
+    button {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .stat {
+      min-width: 86px;
+      padding: 8px 11px;
+      text-align: center;
+    }
+
+    .stat small {
+      display: block;
+      color: var(--muted);
+      font-size: 0.68rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .stat strong {
+      display: block;
+      margin-top: 3px;
+      font-size: 1.12rem;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    button {
+      min-width: 44px;
+      height: 44px;
+      padding: 0 12px;
+      color: var(--ink);
+      font: inherit;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 120ms ease, border-color 120ms ease, background 120ms ease;
+      touch-action: manipulation;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      border-color: rgba(255, 248, 232, 0.34);
+      background: rgba(55, 36, 23, 0.9);
+    }
+
+    button:active,
+    button.is-down {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    button:focus-visible {
+      outline: 3px solid rgba(242, 162, 58, 0.48);
+      outline-offset: 3px;
+    }
+
+    .game {
+      position: relative;
+      min-height: 0;
+      border: 1px solid rgba(255, 248, 232, 0.14);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #170f0a;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.46);
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      min-height: 420px;
+      display: block;
+    }
+
+    .hud {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip,
+    .mission {
+      min-height: 34px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 850;
+    }
+
+    .chip strong {
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mission {
+      max-width: min(48vw, 460px);
+      justify-content: flex-end;
+      text-align: right;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .modal {
+      width: min(480px, 92vw);
+      border: 1px solid rgba(255, 248, 232, 0.2);
+      border-radius: 8px;
+      background: rgba(29, 20, 13, 0.9);
+      box-shadow: 0 26px 78px rgba(0, 0, 0, 0.54);
+      padding: 24px;
+      text-align: center;
+      backdrop-filter: blur(18px);
+      transition: opacity 160ms ease, transform 160ms ease;
+    }
+
+    .modal.is-hidden {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    .modal h2 {
+      margin: 0 0 10px;
+      font-size: clamp(2.1rem, 6vw, 3.6rem);
+      line-height: 0.95;
+      letter-spacing: 0;
+    }
+
+    .modal p {
+      margin: 0 0 18px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .modal button {
+      min-width: 136px;
+      color: #23160d;
+      background: linear-gradient(135deg, #ffd27c, #79d36d);
+      border-color: transparent;
+      pointer-events: auto;
+    }
+
+    .bottom {
+      display: grid;
+      grid-template-columns: 64px 64px 1fr 64px 64px;
+      align-items: center;
+      gap: 8px;
+      z-index: 3;
+    }
+
+    .meter {
+      height: 14px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 248, 232, 0.08);
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #79d36d, #ffd27c, #e7783f, #3fc6d8);
+      transition: width 120ms ease;
+    }
+
+    .control {
+      width: 64px;
+      height: 50px;
+      padding: 0;
+      font-size: 1.35rem;
+    }
+
+    @media (max-width: 780px) {
+      .app {
+        grid-template-rows: auto minmax(430px, 1fr) auto;
+      }
+
+      .topbar {
+        grid-template-columns: 1fr;
+      }
+
+      .stats,
+      .actions {
+        justify-content: stretch;
+      }
+
+      .stat,
+      .actions button {
+        flex: 1 1 0;
+      }
+
+      .mission {
+        max-width: 45vw;
+        font-size: 0.74rem;
+      }
+
+      .bottom {
+        grid-template-columns: 56px 56px 1fr 56px 56px;
+      }
+
+      .control {
+        width: 56px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app" aria-label="Mandir Run temple and forest runner game">
+    <header class="topbar">
+      <div class="brand">
+        <div class="mark" aria-hidden="true"></div>
+        <h1>Mandir Run</h1>
+      </div>
+      <section class="stats" aria-label="Run score">
+        <div class="stat"><small>Score</small><strong id="score">0</strong></div>
+        <div class="stat"><small>Gems</small><strong id="gems">0</strong></div>
+        <div class="stat"><small>Best</small><strong id="best">0</strong></div>
+      </section>
+      <nav class="actions" aria-label="Game actions">
+        <button id="pauseBtn" type="button" title="Pause" aria-label="Pause">II</button>
+        <button id="soundBtn" type="button" title="Sound" aria-label="Sound">*</button>
+        <button id="restartBtn" type="button" title="Restart" aria-label="Restart">R</button>
+      </nav>
+    </header>
+
+    <section class="game">
+      <canvas id="gameCanvas" width="1280" height="720" aria-label="Three-lane Indian temple and forest runner"></canvas>
+      <div class="hud">
+        <div class="chips" aria-label="Run powers">
+          <span class="chip">Level <strong id="levelName">Temple Steps</strong></span>
+          <span class="chip">Combo <strong id="combo">x1</strong></span>
+          <span class="chip">Shield <strong id="shield">0</strong></span>
+          <span class="chip">Magnet <strong id="magnet">0</strong></span>
+        </div>
+        <div class="mission" id="mission">Mission: collect 30 gems</div>
+      </div>
+      <div class="overlay" id="overlay">
+        <div class="modal" id="modal">
+          <h2 id="title">Mandir Run</h2>
+          <p id="text">Run through temple courtyards, forest shrines, river ruins, and monsoon caves. Change lanes, jump stones, slide under gates, and collect gems.</p>
+          <button id="playBtn" type="button">Play</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="bottom" aria-label="Touch controls">
+      <button class="control" id="leftBtn" type="button" aria-label="Move left" title="Move left">&lt;</button>
+      <button class="control" id="jumpBtn" type="button" aria-label="Jump" title="Jump">^</button>
+      <div class="meter" aria-label="Speed"><div class="meter-fill" id="speedFill"></div></div>
+      <button class="control" id="slideBtn" type="button" aria-label="Slide" title="Slide">v</button>
+      <button class="control" id="rightBtn" type="button" aria-label="Move right" title="Move right">&gt;</button>
+    </footer>
+  </main>
+
+  <script>
+    (() => {
+      const canvas = document.querySelector("#gameCanvas");
+      const ctx = canvas.getContext("2d");
+      const scoreEl = document.querySelector("#score");
+      const gemsEl = document.querySelector("#gems");
+      const bestEl = document.querySelector("#best");
+      const levelNameEl = document.querySelector("#levelName");
+      const comboEl = document.querySelector("#combo");
+      const shieldEl = document.querySelector("#shield");
+      const magnetEl = document.querySelector("#magnet");
+      const missionEl = document.querySelector("#mission");
+      const speedFill = document.querySelector("#speedFill");
+      const overlay = document.querySelector("#overlay");
+      const modal = document.querySelector("#modal");
+      const titleEl = document.querySelector("#title");
+      const textEl = document.querySelector("#text");
+      const playBtn = document.querySelector("#playBtn");
+      const pauseBtn = document.querySelector("#pauseBtn");
+      const restartBtn = document.querySelector("#restartBtn");
+      const soundBtn = document.querySelector("#soundBtn");
+      const leftBtn = document.querySelector("#leftBtn");
+      const rightBtn = document.querySelector("#rightBtn");
+      const jumpBtn = document.querySelector("#jumpBtn");
+      const slideBtn = document.querySelector("#slideBtn");
+
+      const levels = [
+        {
+          name: "Temple Steps",
+          sky: ["#ffbd75", "#8f5133", "#25150e"],
+          road: ["#9b8468", "#5d4c3d"],
+          leaves: "#315a2f",
+          accent: "#ffd27c",
+          scene: "temple"
+        },
+        {
+          name: "Forest Shrine",
+          sky: ["#7cc982", "#2d6d47", "#102317"],
+          road: ["#7f785f", "#494733"],
+          leaves: "#1d7a43",
+          accent: "#79d36d",
+          scene: "forest"
+        },
+        {
+          name: "River Ruins",
+          sky: ["#7fd8dc", "#377481", "#132432"],
+          road: ["#a48d72", "#5e564e"],
+          leaves: "#2e6a59",
+          accent: "#63d5dd",
+          scene: "river"
+        },
+        {
+          name: "Monsoon Caves",
+          sky: ["#526173", "#2a3142", "#101018"],
+          road: ["#77716b", "#3f3d3c"],
+          leaves: "#284b3e",
+          accent: "#b8d0ff",
+          scene: "cave"
+        }
+      ];
+
+      const missions = [
+        { text: "Mission: collect 30 gems", target: 30 },
+        { text: "Mission: reach 2,000 score", target: 2000 },
+        { text: "Mission: enter Monsoon Caves", target: 3 }
+      ];
+
+      const store = {
+        best: Number(localStorage.getItem("mandirRunBest") || 0),
+        missionBest: Number(localStorage.getItem("mandirRunMissionBest") || 0)
+      };
+
+      const game = {
+        running: false,
+        paused: false,
+        score: 0,
+        gems: 0,
+        distance: 0,
+        speed: 430,
+        spawn: 0.65,
+        last: 0,
+        sound: true,
+        shake: 0,
+        laneTarget: 1,
+        level: 0,
+        levelFlash: 0,
+        objects: [],
+        particles: [],
+        player: { lane: 1, x: 0, y: 0, vy: 0, jumping: false, sliding: 0, shield: 0, magnet: 0 }
+      };
+
+      const world = {
+        width: 1280,
+        height: 720,
+        lanes: [0, 0, 0],
+        roadTop: 90
+      };
+
+      let missionIndex = Math.min(store.missionBest, missions.length - 1);
+      bestEl.textContent = store.best;
+      missionEl.textContent = missions[missionIndex].text;
+
+      function fit() {
+        const box = canvas.getBoundingClientRect();
+        const dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+        canvas.width = Math.floor(box.width * dpr);
+        canvas.height = Math.floor(box.height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        world.width = box.width;
+        world.height = box.height;
+        world.roadTop = Math.max(90, box.height * 0.14);
+        const center = box.width / 2;
+        const spread = Math.min(180, box.width * 0.2);
+        world.lanes = [center - spread, center, center + spread];
+        game.player.x = world.lanes[game.player.lane];
+        game.player.y = world.height - 112;
+      }
+
+      function tone(freq, duration, type = "sine", volume = 0.04) {
+        if (!game.sound) return;
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        const audio = tone.ctx || new AudioContext();
+        tone.ctx = audio;
+        const osc = audio.createOscillator();
+        const gain = audio.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.value = volume;
+        gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + duration);
+        osc.connect(gain).connect(audio.destination);
+        osc.start();
+        osc.stop(audio.currentTime + duration);
+      }
+
+      function show(title, text, action = "Play") {
+        titleEl.textContent = title;
+        textEl.textContent = text;
+        playBtn.textContent = action;
+        overlay.style.pointerEvents = "auto";
+        modal.classList.remove("is-hidden");
+      }
+
+      function hide() {
+        overlay.style.pointerEvents = "none";
+        modal.classList.add("is-hidden");
+      }
+
+      function reset() {
+        game.running = true;
+        game.paused = false;
+        game.score = 0;
+        game.gems = 0;
+        game.distance = 0;
+        game.speed = 430;
+        game.spawn = 0.35;
+        game.shake = 0;
+        game.laneTarget = 1;
+        game.level = 0;
+        game.levelFlash = 1.8;
+        game.objects = [];
+        game.particles = [];
+        Object.assign(game.player, { lane: 1, x: world.lanes[1], y: world.height - 112, vy: 0, jumping: false, sliding: 0, shield: 0, magnet: 0 });
+        updateHud();
+        pauseBtn.textContent = "II";
+        pauseBtn.setAttribute("aria-label", "Pause");
+        hide();
+        game.last = performance.now();
+        requestAnimationFrame(loop);
+      }
+
+      function endRun() {
+        game.running = false;
+        store.best = Math.max(store.best, Math.floor(game.score));
+        localStorage.setItem("mandirRunBest", String(store.best));
+        bestEl.textContent = store.best;
+        show("Run Complete", `Score ${Math.floor(game.score)} - Gems ${game.gems} - Reached ${levels[game.level].name}`, "Again");
+      }
+
+      function pause() {
+        if (!game.running) return;
+        game.paused = !game.paused;
+        pauseBtn.textContent = game.paused ? ">" : "II";
+        pauseBtn.setAttribute("aria-label", game.paused ? "Resume" : "Pause");
+        if (game.paused) show("Paused", "The temple path is waiting.", "Resume");
+        else {
+          hide();
+          game.last = performance.now();
+          requestAnimationFrame(loop);
+        }
+      }
+
+      function moveLane(dir) {
+        if (!game.running) reset();
+        game.player.lane = Math.max(0, Math.min(2, game.player.lane + dir));
+        game.laneTarget = game.player.lane;
+      }
+
+      function jump() {
+        if (!game.running) reset();
+        if (!game.player.jumping) {
+          game.player.vy = -735;
+          game.player.jumping = true;
+          game.player.sliding = 0;
+          tone(360, 0.08, "triangle", 0.034);
+        }
+      }
+
+      function slide() {
+        if (!game.running) reset();
+        if (!game.player.jumping) {
+          game.player.sliding = 0.62;
+          tone(160, 0.08, "sine", 0.028);
+        }
+      }
+
+      function playerY() {
+        return game.player.y + (game.player.jumping ? -34 : 0);
+      }
+
+      function spawnObject() {
+        const lane = Math.floor(Math.random() * 3);
+        const roll = Math.random();
+        let kind = "gem";
+        if (roll > 0.66) kind = Math.random() > 0.5 ? "stone" : "gate";
+        if (roll > 0.91) kind = Math.random() > 0.5 ? "shield" : "magnet";
+        game.objects.push({
+          kind,
+          lane,
+          x: world.lanes[lane],
+          z: -80,
+          size: kind === "gem" ? 30 : 48,
+          spin: Math.random() * Math.PI,
+          taken: false
+        });
+
+        if (kind === "gem" && Math.random() > 0.48) {
+          const nextLane = Math.max(0, Math.min(2, lane + (Math.random() > 0.5 ? 1 : -1)));
+          game.objects.push({ kind: "gem", lane: nextLane, x: world.lanes[nextLane], z: -155, size: 30, spin: 0, taken: false });
+        }
+      }
+
+      function addParticles(x, y, color, count = 10) {
+        for (let i = 0; i < count; i += 1) {
+          game.particles.push({
+            x,
+            y,
+            vx: (Math.random() - 0.5) * 220,
+            vy: -80 - Math.random() * 160,
+            age: 0,
+            life: 0.45 + Math.random() * 0.35,
+            color
+          });
+        }
+      }
+
+      function collect(obj) {
+        obj.taken = true;
+        if (obj.kind === "gem") {
+          game.gems += 1;
+          const combo = Math.min(10, 1 + Math.floor(game.gems / 9));
+          game.score += 26 * combo;
+          addParticles(obj.x, playerY() - 30, "#ffd27c", 8);
+          tone(540 + combo * 30, 0.07, "sine", 0.036);
+        }
+        if (obj.kind === "shield") {
+          game.player.shield = 9;
+          game.score += 90;
+          addParticles(obj.x, playerY() - 34, "#3fc6d8", 16);
+          tone(680, 0.12, "triangle", 0.044);
+        }
+        if (obj.kind === "magnet") {
+          game.player.magnet = 9;
+          game.score += 80;
+          addParticles(obj.x, playerY() - 34, "#79d36d", 16);
+          tone(460, 0.14, "triangle", 0.044);
+        }
+      }
+
+      function hitObstacle(obj) {
+        if (game.player.shield > 0) {
+          game.player.shield = 0;
+          obj.taken = true;
+          game.shake = 0.28;
+          addParticles(obj.x, playerY(), "#3fc6d8", 18);
+          tone(125, 0.16, "sawtooth", 0.03);
+          return;
+        }
+        game.shake = 0.45;
+        tone(84, 0.24, "sawtooth", 0.04);
+        endRun();
+      }
+
+      function update(dt) {
+        game.distance += game.speed * dt * 0.026;
+        game.score += dt * game.speed * 0.065;
+        game.speed = Math.min(980, game.speed + dt * 12);
+        const newLevel = Math.min(levels.length - 1, Math.floor(game.distance / 240));
+        if (newLevel !== game.level) {
+          game.level = newLevel;
+          game.levelFlash = 2.1;
+          game.score += 220;
+          addParticles(world.width / 2, world.height * 0.42, levels[game.level].accent, 34);
+          tone(760, 0.16, "triangle", 0.048);
+        }
+        game.levelFlash = Math.max(0, game.levelFlash - dt);
+
+        game.spawn -= dt;
+        if (game.spawn <= 0) {
+          spawnObject();
+          game.spawn = Math.max(0.3, 0.94 - game.speed / 1260 - Math.random() * 0.18);
+        }
+
+        const p = game.player;
+        p.x += (world.lanes[game.laneTarget] - p.x) * Math.min(1, dt * 12);
+        p.vy += 1930 * dt;
+        p.y += p.vy * dt;
+        const ground = world.height - 112;
+        if (p.y >= ground) {
+          p.y = ground;
+          p.vy = 0;
+          p.jumping = false;
+        }
+        p.sliding = Math.max(0, p.sliding - dt);
+        p.shield = Math.max(0, p.shield - dt);
+        p.magnet = Math.max(0, p.magnet - dt);
+        game.shake = Math.max(0, game.shake - dt);
+
+        for (const obj of game.objects) {
+          obj.z += game.speed * dt;
+          obj.spin += dt * 5;
+          if (obj.kind === "gem" && p.magnet > 0 && Math.abs(obj.lane - p.lane) <= 1 && obj.z > world.height * 0.42) {
+            obj.x += (p.x - obj.x) * Math.min(1, dt * 8);
+          } else {
+            obj.x += (world.lanes[obj.lane] - obj.x) * Math.min(1, dt * 8);
+          }
+          const nearPlayer = obj.z > world.height - 178 && obj.z < world.height - 64;
+          const sameLane = Math.abs(obj.x - p.x) < 60;
+          if (!obj.taken && nearPlayer && sameLane) {
+            if (obj.kind === "gem" || obj.kind === "shield" || obj.kind === "magnet") collect(obj);
+            if (obj.kind === "stone" && !p.jumping) hitObstacle(obj);
+            if (obj.kind === "gate" && p.sliding <= 0) hitObstacle(obj);
+          }
+        }
+
+        game.objects = game.objects.filter((obj) => !obj.taken && obj.z < world.height + 140);
+        for (const part of game.particles) {
+          part.age += dt;
+          part.x += part.vx * dt;
+          part.y += part.vy * dt;
+          part.vy += 420 * dt;
+        }
+        game.particles = game.particles.filter((part) => part.age < part.life);
+        checkMission();
+        updateHud();
+      }
+
+      function checkMission() {
+        const mission = missions[missionIndex];
+        const combo = Math.min(10, 1 + Math.floor(game.gems / 9));
+        const done = (missionIndex === 0 && game.gems >= mission.target) ||
+          (missionIndex === 1 && game.score >= mission.target) ||
+          (missionIndex === 2 && game.level >= mission.target);
+        if (done && missionIndex < missions.length - 1) {
+          missionIndex += 1;
+          localStorage.setItem("mandirRunMissionBest", String(missionIndex));
+          missionEl.textContent = missions[missionIndex].text;
+          game.score += 260;
+          addParticles(world.width / 2, world.height / 2, "#79d36d", 30);
+          tone(880, 0.18, "triangle", 0.05);
+        }
+      }
+
+      function updateHud() {
+        const combo = Math.min(10, 1 + Math.floor(game.gems / 9));
+        scoreEl.textContent = Math.floor(game.score);
+        gemsEl.textContent = game.gems;
+        levelNameEl.textContent = levels[game.level].name;
+        comboEl.textContent = `x${combo}`;
+        shieldEl.textContent = Math.ceil(game.player.shield);
+        magnetEl.textContent = Math.ceil(game.player.magnet);
+        speedFill.style.width = `${Math.min(100, ((game.speed - 430) / 550) * 100)}%`;
+      }
+
+      function drawTempleTower(x, baseY, scale, palette) {
+        ctx.save();
+        ctx.translate(x, baseY);
+        ctx.scale(scale, scale);
+        ctx.fillStyle = "rgba(64, 39, 25, 0.82)";
+        ctx.fillRect(-42, -150, 84, 150);
+        for (let i = 0; i < 5; i += 1) {
+          const y = -150 + i * 27;
+          const w = 72 - i * 8;
+          ctx.fillStyle = i % 2 ? "rgba(105, 68, 42, 0.88)" : "rgba(137, 85, 48, 0.88)";
+          ctx.fillRect(-w / 2, y, w, 24);
+          ctx.fillStyle = palette.accent;
+          ctx.globalAlpha = 0.58;
+          ctx.fillRect(-w / 2 + 7, y + 8, 8, 8);
+          ctx.fillRect(w / 2 - 15, y + 8, 8, 8);
+          ctx.globalAlpha = 1;
+        }
+        ctx.fillStyle = "#f2a23a";
+        ctx.beginPath();
+        ctx.moveTo(0, -188);
+        ctx.lineTo(34, -150);
+        ctx.lineTo(-34, -150);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "rgba(20, 12, 8, 0.7)";
+        ctx.beginPath();
+        ctx.roundRect(-18, -40, 36, 40, 18);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawTree(x, baseY, scale, palette) {
+        ctx.save();
+        ctx.translate(x, baseY);
+        ctx.scale(scale, scale);
+        ctx.fillStyle = "#4f2f1d";
+        ctx.fillRect(-9, -100, 18, 105);
+        ctx.strokeStyle = "#4f2f1d";
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.moveTo(0, -78);
+        ctx.quadraticCurveTo(-40, -128, -70, -152);
+        ctx.moveTo(4, -88);
+        ctx.quadraticCurveTo(42, -136, 76, -160);
+        ctx.stroke();
+        ctx.fillStyle = palette.leaves;
+        for (let i = 0; i < 5; i += 1) {
+          const ox = [-58, -22, 18, 56, 0][i];
+          const oy = [-158, -180, -170, -150, -132][i];
+          ctx.beginPath();
+          ctx.ellipse(ox, oy, 42, 30, (i - 2) * 0.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawGateway(y, palette) {
+        const w = world.width;
+        const scale = Math.max(0.2, (y - world.roadTop) / (world.height - world.roadTop));
+        const gateW = 190 * scale;
+        const gateH = 120 * scale;
+        const x = w / 2;
+        ctx.save();
+        ctx.globalAlpha = 0.36;
+        ctx.fillStyle = palette.accent;
+        ctx.fillRect(x - gateW / 2, y - gateH, gateW, 12 * scale);
+        ctx.fillStyle = "#332015";
+        ctx.fillRect(x - gateW / 2, y - gateH, 18 * scale, gateH);
+        ctx.fillRect(x + gateW / 2 - 18 * scale, y - gateH, 18 * scale, gateH);
+        ctx.restore();
+      }
+
+      function drawBackground() {
+        const palette = levels[game.level];
+        const w = world.width;
+        const h = world.height;
+        const shakeX = game.shake ? (Math.random() - 0.5) * game.shake * 16 : 0;
+        const shakeY = game.shake ? (Math.random() - 0.5) * game.shake * 10 : 0;
+        ctx.save();
+        ctx.translate(shakeX, shakeY);
+
+        const sky = ctx.createLinearGradient(0, 0, 0, h);
+        sky.addColorStop(0, palette.sky[0]);
+        sky.addColorStop(0.54, palette.sky[1]);
+        sky.addColorStop(1, palette.sky[2]);
+        ctx.fillStyle = sky;
+        ctx.fillRect(-20, -20, w + 40, h + 40);
+
+        const sunX = palette.scene === "cave" ? w * 0.78 : w * 0.18;
+        ctx.globalAlpha = palette.scene === "cave" ? 0.15 : 0.55;
+        ctx.fillStyle = "#ffd27c";
+        ctx.beginPath();
+        ctx.arc(sunX, h * 0.16, 42, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+
+        if (palette.scene === "temple") {
+          drawTempleTower(w * 0.18, h * 0.58, 0.9, palette);
+          drawTempleTower(w * 0.82, h * 0.6, 1.02, palette);
+        } else if (palette.scene === "forest") {
+          drawTree(w * 0.16, h * 0.67, 1.2, palette);
+          drawTree(w * 0.82, h * 0.7, 1.35, palette);
+          drawTempleTower(w * 0.5, h * 0.5, 0.48, palette);
+        } else if (palette.scene === "river") {
+          ctx.fillStyle = "rgba(63, 198, 216, 0.38)";
+          ctx.beginPath();
+          ctx.moveTo(0, h * 0.72);
+          ctx.quadraticCurveTo(w * 0.25, h * 0.65, w * 0.55, h * 0.76);
+          ctx.quadraticCurveTo(w * 0.78, h * 0.84, w, h * 0.74);
+          ctx.lineTo(w, h);
+          ctx.lineTo(0, h);
+          ctx.closePath();
+          ctx.fill();
+          drawTempleTower(w * 0.2, h * 0.58, 0.75, palette);
+          drawTree(w * 0.84, h * 0.68, 1.05, palette);
+        } else {
+          ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
+          ctx.beginPath();
+          ctx.ellipse(w * 0.18, h * 0.78, w * 0.28, h * 0.7, 0, 0, Math.PI * 2);
+          ctx.ellipse(w * 0.84, h * 0.78, w * 0.3, h * 0.74, 0, 0, Math.PI * 2);
+          ctx.fill();
+          drawGateway(h * 0.44, palette);
+        }
+
+        const road = ctx.createLinearGradient(0, world.roadTop, 0, h);
+        road.addColorStop(0, palette.road[0]);
+        road.addColorStop(1, palette.road[1]);
+        ctx.fillStyle = road;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.38, world.roadTop);
+        ctx.lineTo(w * 0.62, world.roadTop);
+        ctx.lineTo(w * 0.91, h + 40);
+        ctx.lineTo(w * 0.09, h + 40);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = "rgba(255, 248, 232, 0.18)";
+        ctx.lineWidth = 2;
+        for (let i = 0; i < 3; i += 1) {
+          const laneX = world.lanes[i];
+          ctx.beginPath();
+          ctx.moveTo(w / 2 + (laneX - w / 2) * 0.18, world.roadTop);
+          ctx.lineTo(laneX, h + 40);
+          ctx.stroke();
+        }
+
+        const dashOffset = (game.distance * 34) % 84;
+        for (let i = -1; i < 12; i += 1) {
+          const y = world.roadTop + i * 84 + dashOffset;
+          const scale = (y - world.roadTop) / Math.max(1, h - world.roadTop);
+          ctx.fillStyle = i % 2 ? "rgba(75, 59, 44, 0.38)" : "rgba(255, 248, 232, 0.12)";
+          ctx.fillRect(w / 2 - 44 - scale * 120, y, 88 + scale * 240, 16 + scale * 10);
+        }
+
+        if (game.levelFlash > 0) {
+          ctx.globalAlpha = Math.min(1, game.levelFlash / 1.4);
+          ctx.fillStyle = "rgba(20, 12, 8, 0.48)";
+          ctx.fillRect(w / 2 - 210, h * 0.22, 420, 74);
+          ctx.fillStyle = "#fff8e8";
+          ctx.font = "800 30px system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(palette.name, w / 2, h * 0.22 + 47);
+          ctx.globalAlpha = 1;
+        }
+      }
+
+      function objectPosition(obj) {
+        const depth = Math.max(0.08, obj.z / world.height);
+        const y = world.roadTop + (world.height - world.roadTop) * depth;
+        const perspective = 0.45 + depth * 0.9;
+        return {
+          x: world.width / 2 + (obj.x - world.width / 2) * perspective,
+          y,
+          size: obj.size * perspective
+        };
+      }
+
+      function drawObject(obj) {
+        const palette = levels[game.level];
+        const pos = objectPosition(obj);
+        const s = pos.size;
+        ctx.save();
+        ctx.translate(pos.x, pos.y);
+        ctx.rotate(obj.spin * (obj.kind === "gem" ? 1 : 0.05));
+        if (obj.kind === "gem") {
+          ctx.fillStyle = "#ffd27c";
+          ctx.shadowColor = "#ffd27c";
+          ctx.shadowBlur = 16;
+          ctx.beginPath();
+          ctx.moveTo(0, -s * 0.62);
+          ctx.lineTo(s * 0.52, 0);
+          ctx.lineTo(0, s * 0.62);
+          ctx.lineTo(-s * 0.52, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = "rgba(255,255,255,0.5)";
+          ctx.beginPath();
+          ctx.moveTo(0, -s * 0.4);
+          ctx.lineTo(s * 0.18, -s * 0.05);
+          ctx.lineTo(-s * 0.08, 0);
+          ctx.closePath();
+          ctx.fill();
+        }
+        if (obj.kind === "shield" || obj.kind === "magnet") {
+          ctx.fillStyle = obj.kind === "shield" ? "#3fc6d8" : "#79d36d";
+          ctx.shadowColor = ctx.fillStyle;
+          ctx.shadowBlur = 18;
+          ctx.beginPath();
+          ctx.roundRect(-s * 0.55, -s * 0.55, s * 1.1, s * 1.1, 8);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = "#23160d";
+          ctx.font = `${Math.max(16, s * 0.54)}px system-ui`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(obj.kind === "shield" ? "S" : "M", 0, 1);
+        }
+        if (obj.kind === "stone") {
+          ctx.fillStyle = "#6e6256";
+          ctx.beginPath();
+          ctx.roundRect(-s * 0.82, -s * 0.34, s * 1.64, s * 0.68, 8);
+          ctx.fill();
+          ctx.fillStyle = "#95856f";
+          ctx.fillRect(-s * 0.58, -s * 0.12, s * 0.44, s * 0.1);
+          ctx.fillRect(s * 0.12, -s * 0.04, s * 0.5, s * 0.09);
+        }
+        if (obj.kind === "gate") {
+          ctx.fillStyle = "#5b3c29";
+          ctx.fillRect(-s * 1.05, -s * 1.2, s * 2.1, s * 0.34);
+          ctx.fillRect(-s * 1.05, -s * 1.2, s * 0.22, s * 1.34);
+          ctx.fillRect(s * 0.83, -s * 1.2, s * 0.22, s * 1.34);
+          ctx.fillStyle = palette.accent;
+          ctx.globalAlpha = 0.6;
+          ctx.fillRect(-s * 0.84, -s * 1.08, s * 1.68, s * 0.08);
+          ctx.globalAlpha = 1;
+        }
+        ctx.restore();
+      }
+
+      function drawPlayer() {
+        const p = game.player;
+        const y = playerY();
+        ctx.save();
+        ctx.translate(p.x, y);
+        if (p.shield > 0) {
+          ctx.strokeStyle = "rgba(63, 198, 216, 0.82)";
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.arc(0, -22, 54 + Math.sin(performance.now() / 80) * 3, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        if (p.magnet > 0) {
+          ctx.strokeStyle = "rgba(121, 211, 109, 0.34)";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(0, -22, 86, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        const bodyH = p.sliding > 0 ? 34 : 66;
+        ctx.fillStyle = "#2c1a10";
+        ctx.fillRect(-18, -bodyH - 12, 36, 14);
+        ctx.fillStyle = "#f2a23a";
+        ctx.beginPath();
+        ctx.roundRect(-28, -bodyH, 56, bodyH, 16);
+        ctx.fill();
+        ctx.fillStyle = "#fff0c7";
+        ctx.beginPath();
+        ctx.roundRect(-17, -bodyH + 12, 34, 13, 7);
+        ctx.fill();
+        ctx.fillStyle = "#2c1a10";
+        ctx.fillRect(-23, 0, 17, 9);
+        ctx.fillRect(6, 0, 17, 9);
+        ctx.restore();
+      }
+
+      function drawParticles() {
+        for (const part of game.particles) {
+          const alpha = 1 - part.age / part.life;
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = part.color;
+          ctx.beginPath();
+          ctx.arc(part.x, part.y, 2 + alpha * 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      function render() {
+        drawBackground();
+        const sorted = [...game.objects].sort((a, b) => a.z - b.z);
+        for (const obj of sorted) drawObject(obj);
+        drawPlayer();
+        drawParticles();
+        ctx.restore();
+      }
+
+      function loop(now) {
+        if (!game.running || game.paused) return;
+        const dt = Math.min(0.034, (now - game.last) / 1000 || 0);
+        game.last = now;
+        update(dt);
+        render();
+        if (game.running) requestAnimationFrame(loop);
+      }
+
+      function bindTap(button, action) {
+        button.addEventListener("pointerdown", () => {
+          button.classList.add("is-down");
+          action();
+        });
+      }
+
+      window.addEventListener("resize", () => {
+        fit();
+        render();
+      });
+
+      window.addEventListener("keydown", (event) => {
+        if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "a", "d", "w", "s", " "].includes(event.key)) event.preventDefault();
+        if (event.key === "ArrowLeft" || event.key === "a") moveLane(-1);
+        if (event.key === "ArrowRight" || event.key === "d") moveLane(1);
+        if (event.key === "ArrowUp" || event.key === "w" || event.key === " ") jump();
+        if (event.key === "ArrowDown" || event.key === "s") slide();
+        if (event.key === "p") pause();
+      });
+
+      let touchStart = null;
+      canvas.addEventListener("pointerdown", (event) => {
+        touchStart = { x: event.clientX, y: event.clientY };
+        canvas.setPointerCapture(event.pointerId);
+        if (!game.running) reset();
+      });
+      canvas.addEventListener("pointerup", (event) => {
+        if (!touchStart) return;
+        const dx = event.clientX - touchStart.x;
+        const dy = event.clientY - touchStart.y;
+        if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 22) moveLane(dx > 0 ? 1 : -1);
+        else if (dy < -22) jump();
+        else if (dy > 22) slide();
+        touchStart = null;
+      });
+
+      bindTap(leftBtn, () => moveLane(-1));
+      bindTap(rightBtn, () => moveLane(1));
+      bindTap(jumpBtn, jump);
+      bindTap(slideBtn, slide);
+      window.addEventListener("pointerup", () => {
+        for (const button of [leftBtn, rightBtn, jumpBtn, slideBtn]) button.classList.remove("is-down");
+      });
+
+      playBtn.addEventListener("click", () => {
+        if (game.running && game.paused) pause();
+        else reset();
+      });
+      pauseBtn.addEventListener("click", pause);
+      restartBtn.addEventListener("click", reset);
+      soundBtn.addEventListener("click", () => {
+        game.sound = !game.sound;
+        soundBtn.textContent = game.sound ? "*" : "x";
+        soundBtn.setAttribute("aria-label", game.sound ? "Sound" : "Muted");
+      });
+
+      fit();
+      render();
+    })();
+  </script>
+</body>
+</html>
